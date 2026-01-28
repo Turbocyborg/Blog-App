@@ -25,3 +25,9 @@ def read(session: SessionDep):
     from sqlmodel import select
     blogs = session.exec(select(Blog)).all()
     return blogs
+
+@app.get('/blog/{id}')
+def read_by_id(id, session: SessionDep):
+    from sqlmodel import select
+    blog = session.exec(select(Blog).where(Blog.id == id))
+    return blog.first()
