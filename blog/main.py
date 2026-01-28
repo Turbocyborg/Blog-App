@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI,status,Response, HTTPException
 
 from database import engine, SessionDep
 
@@ -10,7 +10,8 @@ app = FastAPI()
 def on_startup():
     SQLModel.metadata.create_all(engine)
 
-@app.post('/blog')
+#since we are creating something we should 201 status code
+@app.post('/blog', status_code=status.HTTP_201_CREATED)
 def create(req: BlogBase, session: SessionDep):
     
     db_blog = Blog.model_validate(req)
@@ -20,14 +21,29 @@ def create(req: BlogBase, session: SessionDep):
     session.refresh(db_blog)#get generated ID back from DB
     return db_blog
 
+
 @app.get('/blog')
 def read(session: SessionDep):
     from sqlmodel import select
     blogs = session.exec(select(Blog)).all()
     return blogs
 
-@app.get('/blog/{id}')
-def read_by_id(id, session: SessionDep):
-    from sqlmodel import select
-    blog = session.exec(select(Blog).where(Blog.id == id))
-    return blog.first()
+@app.get('/blog/{id}',status_code=status.HTTP_200_OK)
+def read_by_id(id,response:Response, session: SessionDep):
+    blog = session.get(Blog,id)
+    if not blog:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=
+                            f"blog with id: {id} not found")
+        # response.status_code = status.HTTP_404_NOT_FOUND
+        # return {"detail":"blog with {id} not found"}
+    return blog
+
+@app.delete('/blog/{id}', status_code=status.HTTP_204_NO_CONTENT)
+def remove(id, session: SessionDep):
+    blog = session.get(Blog, id)
+    if not blog:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=
+                            f"Blog with id: {id} not found")
+    session.delete(blog)
+    session.commit()
+    return {"ok": True}
