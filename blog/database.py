@@ -3,7 +3,9 @@ from typing import Annotated
 from fastapi import Depends
 from sqlmodel import Session, create_engine
 
-sqlite_url = 'sqlite:///./blog.db'
+sqlite_file_name="blog.db"
+
+sqlite_url = 'sqlite:///./{sqlite_file_name}'
 
 #check_same_thread=False is only needed for SQLite for usage of connection in different threads
 engine = create_engine(sqlite_url, connect_args={"check_same_thread": False})
