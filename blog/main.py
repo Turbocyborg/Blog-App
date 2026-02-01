@@ -2,6 +2,8 @@ from fastapi import FastAPI, status, Response, HTTPException
 
 from database import engine, SessionDep
 
+from schemas import Base
+
 from models import Blog, BlogBase, SQLModel
 
 app = FastAPI()
@@ -57,3 +59,19 @@ def remove(id, session: SessionDep):
     session.delete(blog)
     session.commit()
     return {"ok": True}
+
+
+@app.put("/blog/{id}", status_code=status.HTTP_202_ACCEPTED)
+def update(id, req: Base, session: SessionDep):
+    blogs = session.get(Blog, id)
+    if not blogs:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=f"Blog with id {id} not found"
+        )
+    blogs.title = req.title
+    blogs.body = req.body
+
+    session.commit()
+    session.refresh(blogs)
+
+    return blogs

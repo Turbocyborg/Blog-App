@@ -7,6 +7,6 @@ class BlogBase(SQLModel):
 
 
 class Blog(BlogBase, table=True):
-    __tablename__ = "blogs"
+    __tablename__ = "blog"
 
     id: int | None = Field(default=None, primary_key=True, index=True)

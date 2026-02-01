@@ -1,5 +1,5 @@
 from pydantic import BaseModel
 
-class Blog(BaseModel):
+class Base(BaseModel):
     title:str
     body:str
