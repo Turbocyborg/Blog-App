@@ -60,7 +60,8 @@ def remove(id, session: SessionDep):
         )
     session.delete(blog)
     session.commit()
-    return (status.HTTP_204_NO_CONTENT)
+    return status.HTTP_204_NO_CONTENT
+
 
 @app.put("/blog/{id}", status_code=status.HTTP_202_ACCEPTED)
 def update(id, req: BlogCreate, session: SessionDep):
