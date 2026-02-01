@@ -1,8 +1,10 @@
 from fastapi import FastAPI, status, Response, HTTPException
 
+from typing import List
+
 from database import engine, SessionDep
 
-from schemas import Base
+from schemas import BlogCreate, BlogRead
 
 from models import Blog, BlogBase, SQLModel
 
@@ -25,7 +27,7 @@ def create(req: BlogBase, session: SessionDep):
     return db_blog
 
 
-@app.get("/blog")
+@app.get("/blog", response_model=List[BlogRead])
 def read(session: SessionDep):
     from sqlmodel import select
 
@@ -33,7 +35,7 @@ def read(session: SessionDep):
     return blogs
 
 
-@app.get("/blog/{id}", status_code=status.HTTP_201_CREATED)
+@app.get("/blog/{id}", status_code=status.HTTP_200_OK, response_model=BlogRead)
 def read_by_id(id, response: Response, session: SessionDep):
     # from sqlmodel import select
     # blog = session.exec(select(Blog).where(Blog.id==id)).first()
@@ -58,18 +60,18 @@ def remove(id, session: SessionDep):
         )
     session.delete(blog)
     session.commit()
-    return {"ok": True}
-
+    return (status.HTTP_204_NO_CONTENT)
 
 @app.put("/blog/{id}", status_code=status.HTTP_202_ACCEPTED)
-def update(id, req: Base, session: SessionDep):
+def update(id, req: BlogCreate, session: SessionDep):
     blogs = session.get(Blog, id)
     if not blogs:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail=f"Blog with id {id} not found"
         )
-    blogs.title = req.title
-    blogs.body = req.body
+    # blogs.title = req.title
+    # blogs.body = req.body
+    blogs.sqlmodel_update(req)
 
     session.commit()
     session.refresh(blogs)
