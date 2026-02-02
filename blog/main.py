@@ -84,12 +84,7 @@ def update(id, req: BlogCreate, session: SessionDep):
 
 @app.post("/user", response_model=UserRead, status_code=status.HTTP_201_CREATED)
 async def create_user(req: UserCreate, session: SessionDep):
-    
-    new_user = User(
-                    name=req.name,
-                    email=req.email,
-                    hashed_password=req.password
-                    )
+    new_user = User(name=req.name, email=req.email, hashed_password=req.password)
 
     session.add(new_user)
     session.commit()
