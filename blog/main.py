@@ -4,9 +4,11 @@ from typing import List
 
 from database import engine, SessionDep
 
-from schemas import BlogCreate, BlogRead
+from schemas import BlogCreate, BlogRead, UserCreate, UserRead
 
-from models import Blog, BlogBase, SQLModel
+from models import Blog, BlogBase, SQLModel, UserBase, User
+
+from hashing import hash_password
 
 app = FastAPI()
 
@@ -78,3 +80,19 @@ def update(id, req: BlogCreate, session: SessionDep):
     session.refresh(blogs)
 
     return blogs
+
+
+@app.post("/user", response_model=UserRead, status_code=status.HTTP_201_CREATED)
+async def create_user(req: UserCreate, session: SessionDep):
+    
+    new_user = User(
+                    name=req.name,
+                    email=req.email,
+                    hashed_password=req.password
+                    )
+
+    session.add(new_user)
+    session.commit()
+    session.refresh(new_user)
+
+    return new_user
