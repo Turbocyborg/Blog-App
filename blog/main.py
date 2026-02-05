@@ -6,7 +6,7 @@ from database import engine, SessionDep
 
 from schemas import BlogCreate, BlogRead, UserCreate, UserRead
 
-from models import Blog, BlogBase, SQLModel, UserBase, User
+from models import Blog, BlogBase, SQLModel, User
 
 from hashing import hash_password
 
