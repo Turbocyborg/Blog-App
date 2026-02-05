@@ -8,7 +8,7 @@ from schemas import BlogCreate, BlogRead, UserCreate, UserRead
 
 from models import Blog, BlogBase, SQLModel, User
 
-from hashing import hash_password
+from hashing import Hash
 
 app = FastAPI()
 
@@ -83,11 +83,38 @@ def update(id, req: BlogCreate, session: SessionDep):
 
 
 @app.post("/user", response_model=UserRead, status_code=status.HTTP_201_CREATED)
-async def create_user(req: UserCreate, session: SessionDep):
-    new_user = User(name=req.name, email=req.email, hashed_password=req.password)
+def create_user(req: UserCreate, session: SessionDep):
+    new_user = User(
+        name=req.name, email=req.email, hashed_password=Hash.hash_pwd(req.password)
+    )
 
     session.add(new_user)
     session.commit()
     session.refresh(new_user)
 
     return new_user
+
+@app.get("/user", response_model=List[UserRead])
+def show_user(session:SessionDep):
+    from sqlmodel import select
+
+    users=session.exec(select(User)).all()
+    if not users:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                            detail=f"Unable to find the user with id: {id}")
+
+    # users=session.get(User, id) for show by id
+    return users
+
+@app.get("/user/{id}", response_model=UserRead)
+def user_by_id(id, session:SessionDep):
+    # from sqlmodel import select
+
+    # users=session.exec(select(User).where(User.id==id)).first()
+
+    users=session.get(User, id)
+
+    if not users:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                            detail=f"Unable to find the user with id: {id}")
+    return users
