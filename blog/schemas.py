@@ -1,16 +1,11 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from typing import List
 
 
 class BlogCreate(BaseModel):
     title: str
     body: str
-
-
-class BlogRead(BaseModel):
-    # id:int
-    title: str
-    body: str
-
+    # user_id: int
     model_config = {"from_attributes": True}
 
 
@@ -24,5 +19,15 @@ class UserRead(BaseModel):
     id: int
     name: str
     email: str
+    blogs: List[BlogCreate] = []
+
+    model_config = {"from_attributes": True}
+
+
+class BlogRead(BaseModel):
+    id:int
+    # title: str
+    # body: str
+    creator: UserRead | None = Field(validation_alias="user")
 
     model_config = {"from_attributes": True}

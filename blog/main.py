@@ -20,8 +20,13 @@ def on_startup():
 
 # since we are creating something we should 201 status code
 @app.post("/blog", status_code=status.HTTP_201_CREATED, tags=['Blog'])
-def create(req: BlogBase, session: SessionDep):
+def create(user_id: int, req: BlogBase, session: SessionDep):
+    user=session.get(User,user_id)
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+
     db_blog = Blog.model_validate(req)
+    db_blog.user_id = user_id
 
     session.add(db_blog)
     session.commit()
