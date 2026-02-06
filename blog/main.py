@@ -19,7 +19,7 @@ def on_startup():
 
 
 # since we are creating something we should 201 status code
-@app.post("/blog", status_code=status.HTTP_201_CREATED)
+@app.post("/blog", status_code=status.HTTP_201_CREATED, tags=['Blog'])
 def create(req: BlogBase, session: SessionDep):
     db_blog = Blog.model_validate(req)
 
@@ -29,7 +29,7 @@ def create(req: BlogBase, session: SessionDep):
     return db_blog
 
 
-@app.get("/blog", response_model=List[BlogRead])
+@app.get("/blog", response_model=List[BlogRead], tags=['Blog'])
 def read(session: SessionDep):
     from sqlmodel import select
 
@@ -37,7 +37,7 @@ def read(session: SessionDep):
     return blogs
 
 
-@app.get("/blog/{id}", status_code=status.HTTP_200_OK, response_model=BlogRead)
+@app.get("/blog/{id}", status_code=status.HTTP_200_OK, response_model=BlogRead, tags=['Blog'])
 def read_by_id(id, response: Response, session: SessionDep):
     # from sqlmodel import select
     # blog = session.exec(select(Blog).where(Blog.id==id)).first()
@@ -52,7 +52,7 @@ def read_by_id(id, response: Response, session: SessionDep):
     return blog
 
 
-@app.delete("/blog/{id}", status_code=status.HTTP_204_NO_CONTENT)
+@app.delete("/blog/{id}", status_code=status.HTTP_204_NO_CONTENT, tags=['Blog'])
 def remove(id, session: SessionDep):
     blog = session.get(Blog, id)
     if not blog:
@@ -65,7 +65,7 @@ def remove(id, session: SessionDep):
     return status.HTTP_204_NO_CONTENT
 
 
-@app.put("/blog/{id}", status_code=status.HTTP_202_ACCEPTED)
+@app.put("/blog/{id}", status_code=status.HTTP_202_ACCEPTED, tags=['Blog'])
 def update(id, req: BlogCreate, session: SessionDep):
     blogs = session.get(Blog, id)
     if not blogs:
@@ -82,7 +82,7 @@ def update(id, req: BlogCreate, session: SessionDep):
     return blogs
 
 
-@app.post("/user", response_model=UserRead, status_code=status.HTTP_201_CREATED)
+@app.post("/user", response_model=UserRead, status_code=status.HTTP_201_CREATED, tags=['User'])
 def create_user(req: UserCreate, session: SessionDep):
     new_user = User(
         name=req.name, email=req.email, hashed_password=Hash.hash_pwd(req.password)
@@ -94,27 +94,33 @@ def create_user(req: UserCreate, session: SessionDep):
 
     return new_user
 
-@app.get("/user", response_model=List[UserRead])
-def show_user(session:SessionDep):
+
+@app.get("/user", response_model=List[UserRead], tags=['User'])
+def show_user(session: SessionDep):
     from sqlmodel import select
 
-    users=session.exec(select(User)).all()
+    users = session.exec(select(User)).all()
     if not users:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
-                            detail=f"Unable to find the user with id: {id}")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Unable to find the user with id: {id}",
+        )
 
     # users=session.get(User, id) for show by id
     return users
 
-@app.get("/user/{id}", response_model=UserRead)
-def user_by_id(id, session:SessionDep):
+
+@app.get("/user/{id}", response_model=UserRead, tags=['User'])
+def user_by_id(id, session: SessionDep):
     # from sqlmodel import select
 
     # users=session.exec(select(User).where(User.id==id)).first()
 
-    users=session.get(User, id)
+    users = session.get(User, id)
 
     if not users:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
-                            detail=f"Unable to find the user with id: {id}")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Unable to find the user with id: {id}",
+        )
     return users
