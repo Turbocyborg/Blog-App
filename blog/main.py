@@ -13,6 +13,6 @@ app = FastAPI()
 def on_startup():
     SQLModel.metadata.create_all(engine)
 
-app.include_router(blog.router, tags=['Blogs'])
+app.include_router(blog.router, tags=['Blog'])
 
-app.include_router(users.router, tags=['Users'])
+app.include_router(users.router, tags=['User'])

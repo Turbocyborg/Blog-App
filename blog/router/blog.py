@@ -4,11 +4,14 @@ from typing import List
 from schemas import BlogRead, BlogCreate
 from models import Blog, BlogBase, User
 
-router = APIRouter()
+router = APIRouter(
+    prefix="/blog",
+    tags=['Blog']
+)
 
 
 # since we are creating something we should 201 status code
-@router.post("/blog", status_code=status.HTTP_201_CREATED)
+@router.post("/", status_code=status.HTTP_201_CREATED)
 def create(user_id: int, req: BlogBase, session: SessionDep):
     user = session.get(User, user_id)
     if not user:
@@ -25,7 +28,7 @@ def create(user_id: int, req: BlogBase, session: SessionDep):
     return db_blog
 
 
-@router.get("/blog", response_model=List[BlogRead])
+@router.get("/", response_model=List[BlogRead])
 def read(session: SessionDep):
     from sqlmodel import select
 
@@ -33,7 +36,7 @@ def read(session: SessionDep):
     return blogs
 
 
-@router.get("/blog/{id}", status_code=status.HTTP_200_OK, response_model=BlogRead)
+@router.get("/{id}", status_code=status.HTTP_200_OK, response_model=BlogRead)
 def read_by_id(id, response: Response, session: SessionDep):
     # from sqlmodel import select
     # blog = session.exec(select(Blog).where(Blog.id==id)).first()
@@ -48,7 +51,7 @@ def read_by_id(id, response: Response, session: SessionDep):
     return blog
 
 
-@router.put("/blog/{id}", status_code=status.HTTP_202_ACCEPTED)
+@router.put("/{id}", status_code=status.HTTP_202_ACCEPTED)
 def update(id, req: BlogCreate, session: SessionDep):
     blogs = session.get(Blog, id)
     if not blogs:
@@ -65,7 +68,7 @@ def update(id, req: BlogCreate, session: SessionDep):
     return blogs
 
 
-@router.delete("/blog/{id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
 def remove(id, session: SessionDep):
     blog = session.get(Blog, id)
     if not blog:
