@@ -19,15 +19,16 @@ class UserRead(BaseModel):
     id: int
     name: str
     email: str
-    blogs: List[BlogCreate] = []
 
     model_config = {"from_attributes": True}
 
-
+class UserReadWithBlog(UserRead):
+    blogs: List[BlogCreate] = []
+    
 class BlogRead(BaseModel):
     id:int
-    # title: str
-    # body: str
+    title: str
+    body: str
     creator: UserRead | None = Field(validation_alias="user")
 
     model_config = {"from_attributes": True}
