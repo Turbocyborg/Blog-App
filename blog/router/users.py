@@ -1,8 +1,6 @@
-from fastapi import APIRouter, status, HTTPException
+from fastapi import APIRouter, status
 from schemas import UserCreate, UserRead, UserReadWithBlog
 from database import SessionDep
-from models import User
-from hashing import Hash
 from typing import List
 from repository import user
 

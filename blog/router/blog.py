@@ -1,8 +1,8 @@
-from fastapi import APIRouter, status, HTTPException, Response
+from fastapi import APIRouter, status, Response
 from database import SessionDep
 from typing import List
 from schemas import BlogRead, BlogCreate
-from models import Blog, BlogBase, User
+from models import BlogBase
 from repository import blog
 
 router = APIRouter(
