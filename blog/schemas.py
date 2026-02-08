@@ -19,7 +19,6 @@ class UserRead(BaseModel):
     id: int
     name: str
     email: str
-
     model_config = {"from_attributes": True}
 
 class UserReadWithBlog(UserRead):
@@ -32,3 +31,7 @@ class BlogRead(BaseModel):
     creator: UserRead | None = Field(validation_alias="user")
 
     model_config = {"from_attributes": True}
+
+class Login(BaseModel):
+    username: str
+    password: str
