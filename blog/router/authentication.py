@@ -1,4 +1,5 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, status, Depends
+from fastapi.security import OAuth2PasswordRequestForm
 from schemas import Login, Token
 from models import User
 from database import SessionDep
@@ -9,7 +10,7 @@ from datetime import timedelta
 router = APIRouter()
 
 @router.post('/login', tags=['Authentication'])
-def login(req: Login, session: SessionDep):
+def login(session: SessionDep, req: OAuth2PasswordRequestForm = Depends()):
     from sqlmodel import select
 
     user = session.exec(select(User).where(User.email == req.username)).first()
@@ -20,7 +21,7 @@ def login(req: Login, session: SessionDep):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
                             detail="Incorrect Password")
     
-    #generatee jwt token and return it
+    #generate jwt token and return it
     access_token = create_access_token(
         data={"sub": user.email}
     )
