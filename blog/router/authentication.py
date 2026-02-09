@@ -1,8 +1,10 @@
 from fastapi import APIRouter, HTTPException, status
-from schemas import Login
+from schemas import Login, Token
 from models import User
 from database import SessionDep
 from hashing import Hash
+from tokens import create_access_token, ACCESS_TOKEN_EXPIRE_MINUTES
+from datetime import timedelta
 
 router = APIRouter()
 
@@ -14,9 +16,12 @@ def login(req: Login, session: SessionDep):
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
                             detail="Invalid Credentials")
-    if not Hash.verify(user.hashed_password, req.password):
+    if not Hash.verify(req.password, user.hashed_password):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
                             detail="Incorrect Password")
     
     #generatee jwt token and return it
-    return user
+    access_token = create_access_token(
+        data={"sub": user.email}
+    )
+    return Token(access_token=access_token, token_type="bearer")
